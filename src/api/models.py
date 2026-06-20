@@ -1,6 +1,6 @@
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Boolean, ForeignKey, DateTime
+from sqlalchemy import String, Boolean, ForeignKey, DateTime, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
 from typing import List
@@ -57,9 +57,10 @@ class Customer(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(25), nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    points: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     photos: Mapped[List["Photo"]
                    ] = relationship(back_populates="customer")
-    points: Mapped[List["Point"]
+    point_records: Mapped[List["Point"]
                    ] = relationship(back_populates="customer")
     user: Mapped["User"] = relationship(back_populates="customer")
 
@@ -67,6 +68,7 @@ class Customer(db.Model):
         return {
             "id": self.id,
             "username": self.username,
+            "points": self.points,
             "photos": self.photos
         }
 
@@ -85,23 +87,6 @@ class Owner(db.Model):
             "id": self.id,
             "username": self.username,
         }
-
-
-# class Photo(db.Model):
-#     id: Mapped[int] = mapped_column(primary_key=True)
-#     customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"))
-#     restaurant_id: Mapped[int] = mapped_column(ForeignKey("restaurant.id"))
-#     customer: Mapped["Customer"] = relationship(back_populates="photos")
-#     restaurant: Mapped["Restaurant"] = relationship(back_populates="photos")
-#     likes: Mapped[List["Like"]
-#                   ] = relationship(back_populates="photo")
-#     comments: Mapped[List["Comment"]
-#                      ] = relationship(back_populates="photo")
-
-#     def serialize(self):
-#         return {
-#             "id": self.id
-#         }
 
 
 class Photo(db.Model):
@@ -188,13 +173,13 @@ class Comment(db.Model):
 class Point(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"))
-    # customer: Mapped["Customer"] = relationship(back_populates="points")
+    points: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     restaurant_id: Mapped[int] = mapped_column(
         ForeignKey("restaurant.id"), nullable=False)
 
-    customer:   Mapped["User"] = relationship(
-        "Customer", foreign_keys=[customer_id],   back_populates="points")
+    customer:   Mapped["Customer"] = relationship(
+        "Customer", foreign_keys=[customer_id],   back_populates="point_records")
     restaurant: Mapped["Restaurant"] = relationship(
         "Restaurant", foreign_keys=[restaurant_id])
 
@@ -219,20 +204,3 @@ class Restaurant(db.Model):
         return {
             "id": self.id
         }
-
-
-# OLD VERSION OF CUSTOMER BEFORE I TRIED TO MAKE IT INHERIT FROM USER:
-# class Customer(User):
-#     id: Mapped[int] = mapped_column(primary_key=True)
-#     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-#     photos: Mapped[List["Photo"]
-#                    ] = relationship(back_populates="customer")
-#     points: Mapped[List["Point"]
-#                    ] = relationship(back_populates="customer")
-
-# OLD VERSION OF OWNER:
-# class Owner(db.Model):
-#     id: Mapped[int] = mapped_column(primary_key=True)
-#     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-#     # restaurants: Mapped[List["Restaurant"]
-#     #                ] = relationship(back_populates="owner")
